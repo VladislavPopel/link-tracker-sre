@@ -43,7 +43,7 @@ spec:
               done
       containers:
         - name: scrapper
-          image: scrapper:1.2
+          image: scrapper:1.3
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

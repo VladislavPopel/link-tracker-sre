@@ -1,0 +1,42 @@
+
+server:
+  datasource:
+    url: http://vms-victoria-metrics-single-server.monitoring.svc:8428
+
+  notifier:
+    alertmanager:
+      url: http://alertmanager.monitoring.svc:9093
+
+  config:
+    alerts:
+      groups:
+        - name: link-tracker
+          interval: 15s
+          rules:
+
+            - alert: HighErrorRate
+              expr: 'sum(rate(linktracker_http_requests_total{status=~"5.."}[1m])) / sum(rate(linktracker_http_requests_total[1m])) > 0.05'
+              for: 30s
+              labels:
+                severity: critical
+              annotations:
+                summary: "Более 5% запросов к scrapper завершаются ошибкой 5xx"
+
+            - alert: ProbeFailing
+              expr: 'sum(increase(linktracker_probe_requests_total{result="failure"}[1m])) > 0'
+              for: 30s
+              labels:
+                severity: critical
+              annotations:
+                summary: "Пробер не может получить успешный ответ от scrapper"
+
+            - alert: HighGoroutines
+              expr: 'max(go_goroutines and on(instance) linktracker_links_added_total) > 15'
+              for: 30s
+              labels:
+                severity: warning
+              annotations:
+                summary: "Число горутин в scrapper выше нормы (возможна утечка)"
+
+alertmanager:
+  enabled: false

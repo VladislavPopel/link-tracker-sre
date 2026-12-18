@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webhook-logger
+  namespace: monitoring
+  labels:
+    app: webhook-logger
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webhook-logger
+  template:
+    metadata:
+      labels:
+        app: webhook-logger
+    spec:
+      containers:
+        - name: webhook-logger
+          image: mendhak/http-https-echo:31
+          env:
+            - name: HTTP_PORT
+              value: "8080"
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: webhook-logger
+  namespace: monitoring
+  labels:
+    app: webhook-logger
+spec:
+  selector:
+    app: webhook-logger
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

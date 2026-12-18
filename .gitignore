@@ -36,3 +36,6 @@ go.work.sum
 # rar file (not for now)
 # mkv file
 .mkv
+
+# k8s/secret
+k8s/02-secret.yaml

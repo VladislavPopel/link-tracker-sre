@@ -1,0 +1,20 @@
+
+adminUser: admin
+adminPassword: admin
+
+persistence:
+  enabled: true
+  size: 1Gi
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: VictoriaMetrics
+        uid: victoriametrics # фиксированный uid: на него ссылается JSON дашборда
+        type: prometheus
+        access: proxy
+        url: http://vms-victoria-metrics-single-server.monitoring.svc:8428
+        isDefault: true
+        jsonData:
+          timeInterval: 15s # интервал сбора метрик
